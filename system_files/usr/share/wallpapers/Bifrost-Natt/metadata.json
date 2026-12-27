@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Bifrost"
+            }
+        ],
+        "Id": "Bifrost-Natt",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Bifrost: Nordisk natt"
+    }
+}

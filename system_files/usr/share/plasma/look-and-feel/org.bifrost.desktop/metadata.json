@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Bifrost"
+            }
+        ],
+        "Description": "Mörkt och mystiskt, med runor",
+        "Id": "org.bifrost.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "Bifrost"
+    },
+    "X-Plasma-APIVersion": "2",
+    "X-KDE-ParentApp": "",
+    "X-Plasma-MainScript": "defaults"
+}

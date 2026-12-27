@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bifrost utseende
+Comment=Sätter Bifrosts utseende en gång per användare
+Exec=/usr/libexec/bifrost-user-setup
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2
