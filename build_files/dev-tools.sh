@@ -21,8 +21,11 @@ packages=(
     uv
     python3-devel
 
-    # Node.js, inklusive npm
-    nodejs
+    # Node.js 24 (LTS). Fedoras paket "nodejs" ger äldre Node 22 utan npm,
+    # så versionen anges här. -bin-paketen ger kommandona node, npm och npx.
+    nodejs24
+    nodejs24-bin
+    nodejs24-npm-bin
 
     # Rust
     rust
