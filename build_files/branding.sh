@@ -131,8 +131,16 @@ list_files() { lsinitrd "$1" | awk '$1 ~ /^[-l]/ { print $9 }' | grep -vE 'plymo
 list_files "$initramfs" > /tmp/before
 cp /usr/lib/os-release /tmp/os-release
 sed -Ei '/^((OSTREE_)?(IMAGE_)?VERSION|PRETTY_NAME|BUILD_ID|BOOTLOADER_NAME|IMAGE_ID)=/d' /usr/lib/os-release
+# /root pekar på /var/roothome, som Bazzite har städat bort. Dracut behöver den.
+root_home=$(realpath -m /root)
+made_root_home=
+if [[ ! -d "$root_home" ]]; then
+    mkdir -p "$root_home"
+    made_root_home=1
+fi
 DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$kernel" --reproducible --add fido2 -f "$initramfs"
 cp /tmp/os-release /usr/lib/os-release
+if [[ -n "$made_root_home" ]]; then rm -rf "$root_home"; fi
 chmod 0600 "$initramfs"
 list_files "$initramfs" > /tmp/after
 wc -l /tmp/before /tmp/after
