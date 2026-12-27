@@ -47,9 +47,13 @@ jobs:
             distrobox enter --name kali -- sh -c "command -v $tool"
           done
           distrobox enter --name kali -- nmap -p 22 127.0.0.1
+          distrobox enter --name kali -- sudo nmap -p 22 127.0.0.1
           ls "$HOME/.local/share/applications"
           test -f "$HOME/Kali/.bifrost-ready"
           compgen -G "$HOME/.local/share/applications/kali-*.desktop"
+          grep -H -E '^(Name|Exec|Icon|Categories)=' "$HOME"/.local/share/applications/kali-*.desktop
+          grep -q X-Bifrost-Kali "$HOME"/.local/share/applications/kali-*urpsuite.desktop
+          test "$(find "$HOME/.local/share/applications" -name 'kali-*.desktop' | wc -l)" -ge 8
 
       - name: Update and remove
         run: |

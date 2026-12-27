@@ -9,7 +9,8 @@ set -euo pipefail
 
 BOX=kali
 IMAGE=docker.io/kalilinux/kali-rolling:latest
-PACKAGE=kali-linux-default
+# kali-menu ger menyposter och ikoner. Det följer inte med kali-linux-default.
+PACKAGES=(kali-linux-default kali-menu)
 KALI_HOME="$HOME/Kali"
 READY_FILE="$KALI_HOME/.bifrost-ready"
 APPS_DIR="$HOME/.local/share/applications"
@@ -95,7 +96,9 @@ SCRIPT
 # Lådan delar datorns nätverk men får inte skicka råa paket. Kalis nmap
 # försöker göra det ändå och kraschar, så låt den använda vanliga anslutningar.
 fix_nmap() {
-    in_box sudo sh -c 'cat >/usr/local/bin/nmap && chmod 755 /usr/local/bin/nmap' <<'SCRIPT'
+    # dpkg-divert gör att uppdateringar av nmap inte skriver över filen.
+    in_box sudo dpkg-divert --local --rename --divert /usr/bin/nmap.kali --add /usr/bin/nmap
+    in_box sudo sh -c 'cat >/usr/bin/nmap && chmod 755 /usr/bin/nmap' <<'SCRIPT'
 #!/bin/sh
 # Skapad av bifrost-kali.
 [ "${1:-}" = "--resume" ] && exec /usr/lib/nmap/nmap "$@"
@@ -120,7 +123,7 @@ TEXT
     fi
 
     in_box sudo sh -c 'dpkg --configure -a && apt-get update'
-    in_box sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$PACKAGE"
+    in_box sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${PACKAGES[@]}"
     fix_nmap
     fix_pkexec
     export_apps

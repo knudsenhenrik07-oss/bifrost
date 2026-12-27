@@ -7,8 +7,9 @@ set -euo pipefail
 
 # kali-menu:         webblänkar och en root-terminal, inga verktyg
 # kali-tweaks:       ändrar inställningar i en riktig Kali-installation
-# fern-wifi-cracker: behöver styra wifi-kortet, vilket lådan inte får göra
-skip=" kali-menu kali-tweaks fern-wifi-cracker "
+# Resten behöver direkt åtkomst till nätverkskort eller diskar, vilket lådan
+# inte har.
+skip=" kali-menu kali-tweaks fern-wifi-cracker ettercap-graphical guymager "
 
 count=0
 for source in /usr/share/kali-menu/applications/*.desktop; do
