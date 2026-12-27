@@ -24,10 +24,19 @@ export XDG_CURRENT_DESKTOP=KDE KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
 export LIBGL_ALWAYS_SOFTWARE=1 QT_FORCE_STDERR_LOGGING=1
 cd /out
 config=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
-trap 'tail -n 15 /out/*.log; cat "$config"' ERR
+show_logs() {
+    if [[ $? -ne 0 ]]; then
+        tail -n 25 /out/*.log
+        cat "$config" || true
+    fi
+}
+trap show_logs EXIT
 
 kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wayland-9 >kwin.log 2>&1 &
-sleep 5
+for _ in {1..20}; do
+    [[ -S "$XDG_RUNTIME_DIR/wayland-9" ]] && break
+    sleep 1
+done
 export WAYLAND_DISPLAY=wayland-9 QT_QPA_PLATFORM=wayland
 kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage com.valve.vapor.desktop
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
