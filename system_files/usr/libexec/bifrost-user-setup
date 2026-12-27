@@ -1,0 +1,46 @@
+#!/bin/bash
+# Ger en användare Bifrosts utseende, en enda gång.
+# Behövs för konton som skapades medan systemet såg ut som Bazzite: Plasma
+# sparar bakgrund, tema och menyikon i hemmappen. Det användaren själv har
+# valt lämnas orört: bara Bazzites egna standardval byts ut.
+set -u
+
+state="${XDG_DATA_HOME:-$HOME/.local/share}/bifrost"
+done_file="$state/utseende-1"
+[[ -e "$done_file" || "$(id -u)" -lt 1000 ]] && exit 0
+mkdir -p "$state"
+
+theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+case "$theme" in
+    "" | com.valve.vapor.desktop | org.bifrost.desktop)
+        plasma-apply-lookandfeel --apply org.bifrost.desktop || exit 1
+        ;;
+esac
+
+# Bakgrund och menyikon ändras via Plasmas eget skript-API.
+read -r -d '' script <<'EOF'
+const old = /convergence|^$/;
+desktops().forEach(d => {
+    d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    if (d.wallpaperPlugin === "org.kde.image" && old.test(String(d.readConfig("Image", "")))) {
+        d.writeConfig("Image", "file:///usr/share/wallpapers/Bifrost-Runor/");
+        d.reloadConfig();
+    }
+});
+panels().forEach(p => p.widgets("org.kde.plasma.kickoff").forEach(w => {
+    w.currentConfigGroup = ["General"];
+    if (/bazzite|distributor-logo|steamdeck|start-here|^$/.test(String(w.readConfig("icon", "")))) {
+        w.writeConfig("icon", "bifrost-start");
+        w.reloadConfig();
+    }
+}));
+EOF
+for _ in {1..30}; do
+    if gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+        --method org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1; then
+        touch "$done_file"
+        exit 0
+    fi
+    sleep 1
+done
+exit 1

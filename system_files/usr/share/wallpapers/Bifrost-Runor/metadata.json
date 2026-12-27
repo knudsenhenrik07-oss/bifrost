@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Bifrost"
+            }
+        ],
+        "Id": "Bifrost-Runor",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Bifrost: Runor och kod"
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Bifrost"
+            }
+        ],
+        "Description": "Bifrosts inloggningsskärm",
+        "Icon": "bifrost-logo",
+        "Id": "org.bifrost.login",
+        "License": "GPL-2.0-or-later",
+        "Name": "Bifrost inloggning"
+    }
+}

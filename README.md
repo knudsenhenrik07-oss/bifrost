@@ -2,6 +2,14 @@
 
 En egen Linux-distro för IT-tekniker, byggd på [Bazzite](https://bazzite.gg).
 
+## Utseende
+
+Bifrost har ett eget mörkt tema med runor: bakgrund, inloggning, startskärm, färger och välkomsttext. Två bakgrunder följer med, **Runor och kod** (standard) och **Nordisk natt**. Byt under Systeminställningar > Bakgrund.
+
+Första gången du loggar in efter uppdateringen byts Bazzites utseende mot Bifrosts. Har du redan valt en egen bakgrund får den vara kvar. Vill du tillbaka till Bazzites färger väljer du temat **Vapor** under Systeminställningar > Färger och teman.
+
+Bilderna ritas av skripten i [`branding/`](branding/), och inställningarna görs i [`build_files/branding.sh`](build_files/branding.sh).
+
 ## Utvecklingsverktyg
 
 | Område | Verktyg |
