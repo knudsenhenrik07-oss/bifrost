@@ -150,4 +150,6 @@ if [[ -n "$missing" ]]; then
     echo "::error title=initramfs saknar filer::$(echo "$missing" | head -20 | tr '\n' ' ')"
     exit 1
 fi
-lsinitrd "$initramfs" | grep -q 'plymouth/themes/bifrost/watermark.png'
+# Hela listan läses först: grep -q i ett rör avbryter lsinitrd och ger felkod 141.
+lsinitrd "$initramfs" > /tmp/after-full
+grep -q 'plymouth/themes/bifrost/watermark.png' /tmp/after-full
