@@ -26,13 +26,14 @@ cleanup() {
 trap cleanup EXIT
 
 ovmf=/usr/share/OVMF/OVMF_CODE_4M.fd
+# shellcheck disable=SC2054 # kommatecknen hör till QEMU:s argument
 common=(-machine q35 -accel kvm -cpu host -smp 4 -m 8192 -display none -vga virtio
     -monitor "unix:$work/monitor,server,nowait"
-    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=net0)
+    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22 -device "virtio-net-pci,netdev=net0")
 uefi=(-drive "if=pflash,format=raw,readonly=on,file=$ovmf" -drive "if=pflash,format=raw,file=$work/vars.fd")
 cp /usr/share/OVMF/OVMF_VARS_4M.fd "$work/vars.fd"
 qemu-img create -q -f qcow2 "$work/disk.qcow2" 80G
-disk=(-drive "file=$work/disk.qcow2,if=none,id=hd0,cache=unsafe" -device virtio-blk-pci,drive=hd0)
+disk=(-drive "file=$work/disk.qcow2,if=none,id=hd0,cache=unsafe" -device "virtio-blk-pci,drive=hd0")
 
 screenshot() {
     echo "screendump $work/shot.ppm" | socat - "unix-connect:$work/monitor" >/dev/null
