@@ -40,7 +40,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y podman qemu-system-x86 qemu-utils ovmf socat imagemagick tesseract-ocr shellcheck
+          sudo apt-get install -y podman qemu-system-x86 qemu-utils ovmf socat imagemagick tesseract-ocr tesseract-ocr-swe shellcheck
           shellcheck -x disk_config/build-iso.sh tests/iso.sh
           ls -l /dev/kvm
           df -h

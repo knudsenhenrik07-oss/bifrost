@@ -3,6 +3,11 @@
 # får sina uppdateringar därifrån.
 [customizations.installer.kickstart]
 contents = """
+# Svenska är förvalt men går att ändra i installationsprogrammet.
+lang sv_SE.UTF-8
+keyboard --vckeymap=se --xlayouts=se
+timezone Europe/Stockholm --utc
+
 %post --erroronfail
 bootc switch --mutate-in-place --transport registry ghcr.io/knudsenhenrik07-oss/bifrost:latest
 %end

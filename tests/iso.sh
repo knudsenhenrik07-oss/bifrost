@@ -41,7 +41,7 @@ screenshot() {
     convert "$work/shot.ppm" "$out/$1.png"
     # Texten på skärmen, så att loggen visar vad som syntes.
     convert "$out/$1.png" -resize 200% -colorspace gray "$work/ocr.png"
-    tesseract "$work/ocr.png" "$out/$1" 2>/dev/null
+    tesseract "$work/ocr.png" "$out/$1" -l swe+eng 2>/dev/null
     echo "=== Skärmen $1"
     grep -v '^[[:space:]]*$' "$out/$1.txt" || true
 }
@@ -66,12 +66,8 @@ qemu_pid=$!
 sleep 15
 screenshot 1-startmeny
 sleep 240
-screenshot 2-sprak
-grep -qiE 'welcome|language' "$out/2-sprak.txt"
-press alt-c
-sleep 45
-screenshot 3-oversikt
-grep -qi 'install' "$out/3-oversikt.txt"
+screenshot 2-oversikt
+grep -qi 'installation' "$out/2-oversikt.txt"
 # Inget får skrivas till disken innan någon har valt den.
 written=$(du -k "$work/disk.qcow2" | cut -f1)
 kill "$qemu_pid"; wait "$qemu_pid" || true; qemu_pid=
@@ -85,9 +81,6 @@ ssh-keygen -q -t ed25519 -N '' -f "$work/key"
     grep -hv '^%include' "$mnt"/*.ks
     cat <<KS
 text
-lang sv_SE.UTF-8
-keyboard se
-timezone Europe/Stockholm --utc
 zerombr
 clearpart --all --initlabel
 autopart --type=btrfs
@@ -122,14 +115,18 @@ for _ in $(seq 60); do
     vm true 2>/dev/null && break
     sleep 10
 done
-vm true || { screenshot 4-fel; exit 1; }
+vm true || { screenshot 3-fel; exit 1; }
 sleep 60
-screenshot 4-inloggning
+screenshot 3-inloggning
 vm cat /etc/os-release | tee "$out/os-release"
 vm sudo bootc status | tee "$out/bootc-status.txt"
 vm sudo bootc upgrade --check
 vm 'df -h /; lsblk -f; systemctl --failed; flatpak list --app; flatpak remotes; ls /usr/share/ublue-os; ujust --list' > "$out/system.txt" 2>&1 || true
 cat "$out/system.txt"
+vm 'localectl; timedatectl' | tee "$out/sprak.txt"
+grep -q 'sv_SE' "$out/sprak.txt"
+grep -q 'X11 Layout: se' "$out/sprak.txt"
+grep -q 'Europe/Stockholm' "$out/sprak.txt"
 grep -qx 'NAME="Bifrost"' "$out/os-release"
 grep -q 'ghcr.io/knudsenhenrik07-oss/bifrost:latest' "$out/bootc-status.txt"
 echo "::endgroup::"
