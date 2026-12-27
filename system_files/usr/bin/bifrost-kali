@@ -1,0 +1,162 @@
+#!/bin/bash
+# Kali-verktygen i Bifrost.
+#
+# Verktygen ligger i en Distrobox (en container) med Kali Linux, så Kalis
+# paketförråd blandas aldrig in i Fedora. Lådan laddas ner första gången
+# kommandot körs och hör till användaren, inte till systemet.
+
+set -euo pipefail
+
+BOX=kali
+IMAGE=docker.io/kalilinux/kali-rolling:latest
+# kali-menu ger menyposter och ikoner. Det följer inte med kali-linux-default.
+PACKAGES=(kali-linux-default kali-menu)
+KALI_HOME="$HOME/Kali"
+READY_FILE="$KALI_HOME/.bifrost-ready"
+APPS_DIR="$HOME/.local/share/applications"
+MIN_FREE_GB=25
+
+usage() {
+    cat <<'TEXT'
+Användning: bifrost-kali [kommando]
+
+  (inget)   Öppna en Kali-terminal. Installerar Kali första gången.
+  update    Uppdatera Kali-verktygen.
+  remove    Ta bort Kali-lådan. Dina filer i ~/Kali blir kvar.
+  help      Visa den här texten.
+TEXT
+}
+
+fail() {
+    echo >&2
+    echo "Fel: $*" >&2
+    exit 1
+}
+
+# Fönstret från programmenyn stängs när kommandot är klart. Vänta därför på
+# Enter om något gick fel, så att felet hinner läsas.
+pause_on_error() {
+    local status=$?
+    if [[ $status -ne 0 && -n ${BIFROST_FROM_MENU:-} ]]; then
+        read -rp "Tryck på Enter för att stänga fönstret." || true
+    fi
+}
+trap pause_on_error EXIT
+
+in_box() {
+    distrobox enter --name "$BOX" -- "$@"
+}
+
+box_exists() {
+    podman container exists "$BOX"
+}
+
+# Klar betyder att verktygen har installerats i just den låda som finns nu.
+# En avbruten installation räknas inte som klar, utan fortsätter nästa gång.
+box_ready() {
+    box_exists && [[ -f $READY_FILE ]] &&
+        [[ $(<"$READY_FILE") == "$(podman inspect --format '{{.Id}}' "$BOX")" ]]
+}
+
+check_disk() {
+    local free
+    free=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc '0-9')
+    if ((free < MIN_FREE_GB)); then
+        fail "Kali behöver minst $MIN_FREE_GB GB ledigt, men det finns bara $free GB."
+    fi
+}
+
+export_apps() {
+    echo "Lägger in programmen i programmenyn ..."
+    in_box bash /run/host/usr/libexec/bifrost-kali-export
+    # Egen kategori, så att programmen hamnar i menyn "Kali".
+    local file
+    for file in "$APPS_DIR/$BOX"-*.desktop; do
+        [[ -f $file ]] || continue
+        # Root ger inget extra för de här två, men skulle göra att filer man
+        # sparar inte går att ändra utanför lådan.
+        sed -i -E \
+            -e 's#/usr/share/kali-menu/helper-scripts/wireshark.sh#wireshark#' \
+            -e 's/^(Exec=.*)pkexec zenmap/\1zenmap/' "$file"
+        sed -i 's/^Categories=.*/Categories=X-Bifrost-Kali;/' "$file"
+        grep -q '^Categories=' "$file" ||
+            sed -i '/^\[Desktop Entry\]/a Categories=X-Bifrost-Kali;' "$file"
+    done
+}
+
+# Lådan saknar polkit, så pkexec fungerar inte där. sudo gör det.
+fix_pkexec() {
+    in_box sudo sh -c 'cat >/usr/local/bin/pkexec && chmod 755 /usr/local/bin/pkexec' <<'SCRIPT'
+#!/bin/sh
+# Skapad av bifrost-kali.
+exec sudo -E "$@"
+SCRIPT
+}
+
+# Lådan delar datorns nätverk men får inte skicka råa paket. Kalis nmap
+# försöker göra det ändå och kraschar, så låt den använda vanliga anslutningar.
+fix_nmap() {
+    # dpkg-divert gör att uppdateringar av nmap inte skriver över filen.
+    in_box sudo dpkg-divert --local --rename --divert /usr/bin/nmap.kali --add /usr/bin/nmap
+    in_box sudo sh -c 'cat >/usr/bin/nmap && chmod 755 /usr/bin/nmap' <<'SCRIPT'
+#!/bin/sh
+# Skapad av bifrost-kali.
+[ "${1:-}" = "--resume" ] && exec /usr/lib/nmap/nmap "$@"
+exec /usr/lib/nmap/nmap --unprivileged "$@"
+SCRIPT
+}
+
+install_box() {
+    cat <<TEXT
+Kali-verktygen är inte installerade än.
+De laddas ner nu och tar ungefär 15 GB på disken. Det kan ta en halvtimme
+eller mer. Om det avbryts är det bara att starta igen.
+
+TEXT
+    read -rp "Installera nu? [J/n] " answer || answer=n
+    [[ ${answer,,} =~ ^(|j|ja|y|yes)$ ]] || exit 0
+
+    if ! box_exists; then
+        check_disk
+        mkdir -p "$KALI_HOME"
+        distrobox create --yes --pull --name "$BOX" --image "$IMAGE" --home "$KALI_HOME"
+    fi
+
+    in_box sudo sh -c 'dpkg --configure -a && apt-get update'
+    in_box sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "${PACKAGES[@]}"
+    fix_nmap
+    fix_pkexec
+    export_apps
+    podman inspect --format '{{.Id}}' "$BOX" >"$READY_FILE"
+    echo
+    echo "Klart! Kali-verktygen är installerade."
+}
+
+[[ $(id -u) -ne 0 ]] || fail "Kör bifrost-kali utan sudo."
+
+case ${1:-} in
+"")
+    box_ready || install_box
+    # Utan "--" öppnas ett vanligt skal i lådan. Dess slutkod är inget fel.
+    distrobox enter --name "$BOX" || true
+    ;;
+update)
+    box_ready || fail "Kali är inte installerat än. Kör bifrost-kali först."
+    in_box sudo sh -c 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -y'
+    export_apps
+    echo "Klart! Kali-verktygen är uppdaterade."
+    ;;
+remove)
+    box_exists || fail "Det finns ingen Kali-låda att ta bort."
+    read -rp "Ta bort Kali-lådan och alla verktyg i den? [j/N] " answer || answer=n
+    [[ ${answer,,} =~ ^(j|ja|y|yes)$ ]] || exit 0
+    distrobox rm --force "$BOX"
+    rm -f "$READY_FILE" "$APPS_DIR/$BOX"-*.desktop
+    echo "Klart! Dina filer i $KALI_HOME finns kvar."
+    ;;
+help | -h | --help) usage ;;
+*)
+    usage >&2
+    exit 2
+    ;;
+esac
