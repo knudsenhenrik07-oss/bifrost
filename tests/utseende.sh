@@ -5,7 +5,7 @@ set -euo pipefail
 if [[ "${1:-}" != session ]]; then
     dnf install -y --setopt=install_weak_deps=False \
         plasma-desktop plasma-workspace kwin kactivitymanagerd breeze-icon-theme \
-        plasma-breeze spectacle mesa-dri-drivers mesa-libEGL glib2 dbus-daemon procps-ng \
+        plasma-breeze spectacle mesa-dri-drivers mesa-libEGL libglvnd-gles glib2 dbus-daemon procps-ng \
         google-noto-sans-fonts qt6-qtsvg util-linux kf6-kimageformats >/dev/null
     cp -a /src/system_files/. /
     # Bazzites utgångsläge
