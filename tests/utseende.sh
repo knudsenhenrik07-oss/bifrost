@@ -6,7 +6,7 @@ if [[ "${1:-}" != session ]]; then
     dnf install -y --setopt=install_weak_deps=False \
         plasma-desktop plasma-workspace kwin kactivitymanagerd breeze-icon-theme \
         plasma-breeze spectacle mesa-dri-drivers mesa-libEGL libglvnd-gles glib2 dbus-daemon procps-ng \
-        google-noto-sans-fonts qt6-qtsvg util-linux kf6-kimageformats >/dev/null
+        google-noto-sans-fonts hicolor-icon-theme qt6-qtsvg util-linux kf6-kimageformats >/dev/null
     cp -a /src/system_files/. /
     # Bazzites utgångsläge
     cp /usr/share/wallpapers/Bifrost-Natt/contents/images/3840x2160.jpg /usr/share/wallpapers/convergence.jpg
@@ -21,6 +21,8 @@ if [[ "${1:-}" != session ]]; then
 fi
 
 export XDG_CURRENT_DESKTOP=KDE KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
+# Samma sökväg som startplasma sätter: temat sparas i kdedefaults.
+export XDG_CONFIG_DIRS=$HOME/.config/kdedefaults:/etc/xdg
 export LIBGL_ALWAYS_SOFTWARE=1 QT_FORCE_STDERR_LOGGING=1
 cd /out
 config=$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc
@@ -31,6 +33,7 @@ show_logs() {
     fi
 }
 trap show_logs EXIT
+trap 'echo "Fel på rad $LINENO: $BASH_COMMAND"' ERR
 
 kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wayland-9 >kwin.log 2>&1 &
 for _ in {1..20}; do
