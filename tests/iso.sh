@@ -39,6 +39,15 @@ screenshot() {
     echo "screendump $work/shot.ppm" | socat - "unix-connect:$work/monitor" >/dev/null
     sleep 2
     convert "$work/shot.ppm" "$out/$1.png"
+    # Texten på skärmen, så att loggen visar vad som syntes.
+    convert "$out/$1.png" -resize 200% -colorspace gray "$work/ocr.png"
+    tesseract "$work/ocr.png" "$out/$1" 2>/dev/null
+    echo "=== Skärmen $1"
+    grep -v '^[[:space:]]*$' "$out/$1.txt" || true
+}
+
+press() {
+    echo "sendkey $1" | socat - "unix-connect:$work/monitor" >/dev/null
 }
 
 mount -o ro,loop "$iso" "$mnt"
@@ -57,9 +66,12 @@ qemu_pid=$!
 sleep 15
 screenshot 1-startmeny
 sleep 240
-screenshot 2-installation
-sleep 60
-screenshot 3-installation
+screenshot 2-sprak
+grep -qiE 'welcome|language' "$out/2-sprak.txt"
+press alt-c
+sleep 45
+screenshot 3-oversikt
+grep -qi 'install' "$out/3-oversikt.txt"
 # Inget får skrivas till disken innan någon har valt den.
 written=$(du -k "$work/disk.qcow2" | cut -f1)
 kill "$qemu_pid"; wait "$qemu_pid" || true; qemu_pid=
