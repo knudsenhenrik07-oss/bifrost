@@ -43,12 +43,6 @@ jobs:
           docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/out" \
             registry.fedoraproject.org/fedora:45 bash /src/tests/utseende.sh
 
-      - name: TEMP show the screenshots
-        if: always()
-        run: |
-          sudo apt-get install -y imagemagick >/dev/null
-          for f in out/*.png; do echo "IMG $f"; convert "$f" -resize 960x -quality 60 jpg:- | base64 -w 4000 | sed 's/^/B64 /'; done
-
       - name: Save the screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

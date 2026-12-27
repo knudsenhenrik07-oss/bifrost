@@ -6,8 +6,10 @@ if [[ "${1:-}" != session ]]; then
     dnf install -y --setopt=install_weak_deps=False \
         plasma-desktop plasma-workspace kwin kactivitymanagerd breeze-icon-theme \
         plasma-breeze spectacle mesa-dri-drivers mesa-libEGL libglvnd-gles glib2 dbus-daemon procps-ng \
-        google-noto-sans-fonts hicolor-icon-theme qt6-qtsvg util-linux kf6-kimageformats >/dev/null
+        google-noto-sans-fonts hicolor-icon-theme gtk-update-icon-cache qt6-qtsvg util-linux kf6-kimageformats >/dev/null
     cp -a /src/system_files/. /
+    # Som i branding.sh: utan ny cache hittar Plasma inte ikonerna.
+    gtk-update-icon-cache -f -t /usr/share/icons/hicolor
     # Bazzites utgångsläge
     cp /usr/share/wallpapers/Bifrost-Natt/contents/images/3840x2160.jpg /usr/share/wallpapers/convergence.jpg
     cp -r /usr/share/plasma/look-and-feel/org.kde.breezedark.desktop /usr/share/plasma/look-and-feel/com.valve.vapor.desktop
@@ -62,6 +64,7 @@ sleep 6
 spectacle -b -n -f -o /out/2-bifrost.png
 grep -q 'Image=file:///usr/share/wallpapers/Bifrost-Runor/' "$config"
 grep -q 'icon=bifrost-start' "$config"
+test -n "$(kiconfinder6 bifrost-start)"
 if grep -q convergence "$config"; then exit 1; fi
 test "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" = BifrostDark
 test "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)" = org.bifrost.desktop
