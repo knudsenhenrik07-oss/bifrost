@@ -118,12 +118,15 @@ done
 vm true || { screenshot 3-fel; exit 1; }
 sleep 60
 screenshot 3-inloggning
+vm 'systemctl get-default; systemctl status display-manager --no-pager' | tee "$out/grafik.txt" || true
 vm cat /etc/os-release | tee "$out/os-release"
 vm sudo bootc status | tee "$out/bootc-status.txt"
 vm sudo bootc upgrade --check
 vm 'df -h /; lsblk -f; systemctl --failed; flatpak list --app; flatpak remotes; ls /usr/share/ublue-os; ujust --list' > "$out/system.txt" 2>&1 || true
 cat "$out/system.txt"
 vm 'localectl; timedatectl' | tee "$out/sprak.txt"
+grep -qx 'graphical.target' "$out/grafik.txt"
+vm systemctl is-active display-manager
 grep -q 'sv_SE' "$out/sprak.txt"
 grep -q 'X11 Layout: se' "$out/sprak.txt"
 grep -q 'Europe/Stockholm' "$out/sprak.txt"
