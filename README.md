@@ -1,3 +1,33 @@
+# Bifrost
+
+En egen Linux-distro för IT-tekniker, byggd på [Bazzite](https://bazzite.gg).
+
+## Utvecklingsverktyg
+
+| Område | Verktyg |
+| --- | --- |
+| Editor | VS Code |
+| Git | git, git-lfs, gh (GitHub i terminalen) |
+| Containrar | podman, podman-compose, distrobox |
+| Python | python3, pip, uv |
+| JavaScript | Node.js, npm |
+| Rust | rustc, cargo, clippy, rustfmt, rust-analyzer |
+| Go | go |
+| C/C++ | gcc, g++, make, cmake |
+| Övrigt | jq, ripgrep, shellcheck, tmux |
+
+Listan finns i [`build_files/dev-tools.sh`](build_files/dev-tools.sh).
+
+Jupyter ligger inte i själva systemet. Starta det med uv, som hämtar senaste versionen första gången:
+
+```bash
+uvx --from jupyterlab jupyter-lab
+```
+
+---
+
+Resten av den här filen kommer från mallen som Bifrost bygger på.
+
 # image-template
 
 This repository is meant to be a template for building your own custom [bootc](https://github.com/bootc-dev/bootc) image. This template is the recommended way to make customizations to any image published by the Universal Blue Project.

@@ -15,6 +15,9 @@ cp -avf "/ctx/system_files"/. /
 # this installs a package from fedora repos
 dnf5 install -y tmux
 
+# Utvecklingsverktyg: VS Code, git, Python, Node, Rust, Go med mera
+/ctx/dev-tools.sh
+
 # Use a COPR Example:
 #
 # dnf5 -y copr enable ublue-os/staging
