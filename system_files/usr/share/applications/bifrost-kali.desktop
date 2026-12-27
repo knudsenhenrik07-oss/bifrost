@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Kali Terminal
+Name[sv]=Kali-terminal
+Comment=Open the Kali tools, and install them the first time
+Comment[sv]=Öppna Kali-verktygen, och installera dem första gången
+Exec=env BIFROST_FROM_MENU=1 bifrost-kali
+Icon=utilities-terminal
+Terminal=true
+Categories=X-Bifrost-Kali;
+Keywords=kali;nmap;metasploit;security;säkerhet;

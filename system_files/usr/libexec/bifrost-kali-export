@@ -1,0 +1,28 @@
+#!/bin/bash
+# Körs inuti Kali-lådan av bifrost-kali. Lägger in Kalis grafiska program i
+# värdens programmeny. Terminalverktygen nås via "Kali-terminal" i stället,
+# annars skulle menyn få hundratals poster.
+
+set -euo pipefail
+
+# kali-menu:         webblänkar och en root-terminal, inga verktyg
+# kali-tweaks:       ändrar inställningar i en riktig Kali-installation
+# fern-wifi-cracker: behöver styra wifi-kortet, vilket lådan inte får göra
+skip=" kali-menu kali-tweaks fern-wifi-cracker "
+
+count=0
+for source in /usr/share/kali-menu/applications/*.desktop; do
+    grep -qE '^Terminal=true|exec-in-shell' "$source" && continue
+    package=$(sed -n 's/^X-Kali-Package=//p' "$source" | head -1)
+    [[ -n $package && $skip != *" $package "* ]] || continue
+    dpkg-query -W -f '${db:Status-Status}' "$package" 2>/dev/null | grep -qx installed || continue
+
+    file=/usr/share/applications/$(basename "$source")
+    [[ -f $file ]] || continue
+    if distrobox-export --app "$file" --export-label "(Kali)" >/dev/null; then
+        count=$((count + 1))
+    else
+        echo "Kunde inte lägga in $(basename "$file") i menyn." >&2
+    fi
+done
+echo "$count program finns nu i menyn Kali."

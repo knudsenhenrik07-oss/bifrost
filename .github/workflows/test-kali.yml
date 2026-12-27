@@ -1,0 +1,59 @@
+---
+name: Test Kali box
+# Installerar Kali-lådan på riktigt, på samma sätt som bifrost-kali gör hos
+# användaren. Körs bara när Kali-delen ändras.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'system_files/**kali*'
+      - '.github/workflows/test-kali.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Install and check the Kali tools
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Install distrobox and the Bifrost files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman distrobox shellcheck desktop-file-utils
+          distrobox version
+          shellcheck system_files/usr/bin/bifrost-kali system_files/usr/libexec/bifrost-kali-export
+          desktop-file-validate system_files/usr/share/applications/bifrost-kali.desktop
+          sudo cp -a system_files/usr/. /usr/
+
+      - name: Install the Kali tools
+        run: |
+          df -h "$HOME"
+          printf 'j\n' | bifrost-kali
+          df -h "$HOME"
+
+      - name: Check tools and menu entries
+        run: |
+          for tool in nmap msfconsole sqlmap hydra john aircrack-ng burpsuite wireshark; do
+            distrobox enter --name kali -- sh -c "command -v $tool"
+          done
+          distrobox enter --name kali -- nmap -p 22 127.0.0.1
+          ls "$HOME/.local/share/applications"
+          test -f "$HOME/Kali/.bifrost-ready"
+          compgen -G "$HOME/.local/share/applications/kali-*.desktop"
+
+      - name: Update and remove
+        run: |
+          bifrost-kali update
+          printf 'j\n' | bifrost-kali remove
+          ! podman container exists kali
+          ! compgen -G "$HOME/.local/share/applications/kali-*.desktop"

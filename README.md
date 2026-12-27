@@ -24,6 +24,26 @@ Jupyter ligger inte i själva systemet. Starta det med uv, som hämtar senaste v
 uvx --from jupyterlab jupyter-lab
 ```
 
+## Kali-verktyg
+
+Säkerhetsverktygen från Kali Linux ligger i en egen låda (Distrobox) i stället för i själva systemet. Öppna **Kali-terminal** i programmenyn, eller kör:
+
+```bash
+bifrost-kali
+```
+
+Första gången laddas `kali-linux-default` ner: ungefär 3,5 GB att hämta och 15 GB på disken. Sedan finns de grafiska programmen, till exempel Burp Suite och Wireshark, i menyn **Kali**. Övriga verktyg körs i Kali-terminalen.
+
+| Kommando | Vad det gör |
+| --- | --- |
+| `bifrost-kali` | Öppnar Kali-terminalen, och installerar första gången |
+| `bifrost-kali update` | Uppdaterar verktygen |
+| `bifrost-kali remove` | Tar bort lådan. Filerna i `~/Kali` blir kvar |
+
+Lådan körs utan administratörsrättigheter på datorn. Därför fungerar inte det som kräver direkt åtkomst till nätverkskortet: avlyssning i Wireshark, wifi-attacker och nmaps SYN-skanning (`-sS`). Vanliga nmap-skanningar och sparade pcap-filer fungerar. Lådan är inte heller en säkerhetsspärr: programmen i den kommer åt din hemkatalog.
+
+Använd verktygen bara mot system du äger eller har tillstånd att testa.
+
 ---
 
 Resten av den här filen kommer från mallen som Bifrost bygger på.
